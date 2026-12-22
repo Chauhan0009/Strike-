@@ -341,7 +341,7 @@ class StrideEngine(
   }
 
   private fun executeJump() {
-    runnerVy = if (isLeapActive) JUMP_VELOCITY * 1.24f else JUMP_VELOCITY
+    runnerVy = if (isLeapActive) JUMP_VELOCITY * 1.01f else JUMP_VELOCITY
     slideTimer = 0f
     jumpBufferTimer = 0f
     landingSquash = -0.22f // snappy upward stretch on takeoff
@@ -534,6 +534,11 @@ class StrideEngine(
         val gravity = if (isLeapActive) gravityBase * 0.86f else gravityBase
         runnerVy -= gravity * dt
         runnerHeight += runnerVy * dt
+        // Strictly cap jump height below the overhead beam top (2.35f)
+        if (runnerHeight > MAX_JUMP_HEIGHT) {
+          runnerHeight = MAX_JUMP_HEIGHT
+          if (runnerVy > 0f) runnerVy = 0f
+        }
         if (runnerHeight <= 0f) {
           runnerHeight = 0f
           val impactVel = abs(runnerVy)
@@ -876,7 +881,7 @@ class StrideEngine(
   }
 
   private fun spawnJumpOrbArc(lane: Int, centerZ: Float) {
-    val offsets = listOf(-4.2f to 0.7f, -2.1f to 1.65f, 0f to 2.25f, 2.1f to 1.65f, 4.2f to 0.7f)
+    val offsets = listOf(-4.2f to 0.6f, -2.1f to 1.35f, 0f to 1.85f, 2.1f to 1.35f, 4.2f to 0.6f)
     offsets.forEach { (dz, h) ->
       coins.add(
         Coin(
@@ -1066,7 +1071,8 @@ class StrideEngine(
     const val KMH_PER_UNIT = 40f / BASE_SPEED
     const val HIGH_SPEED_SCORE_THRESHOLD = 50_000f
     const val SPAWN_HORIZON_Z = 115f
-    const val JUMP_VELOCITY = 19.2f
+    const val MAX_JUMP_HEIGHT = 2.28f // strictly below overhead beam height (2.35f)
+    const val JUMP_VELOCITY = 13.7f // normal jump apex ~1.92f
     const val GRAVITY_UP = 49f
     const val GRAVITY_DOWN = 72f
     const val SLIDE_DURATION = 0.52f

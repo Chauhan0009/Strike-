@@ -18,8 +18,11 @@ class StrideViewModel(application: Application) : AndroidViewModel(application) 
   val haptics: SharedFlow<HapticCue> = _haptics.asSharedFlow()
 
   private var unlockedSkins: MutableSet<RunnerSkin> = prefs.unlockedSkins.toMutableSet()
+  private var claimedRanks: MutableSet<RunnerRank> = prefs.claimedRanks.toMutableSet()
   private var isSkinShopOpen: Boolean = false
   private var shopMessage: String? = null
+  private var isRanksOpen: Boolean = false
+  private var ranksMessage: String? = null
 
   val engine = StrideEngine(
     onSound = { cue, combo -> soundEngine.play(cue, combo) },
@@ -72,6 +75,8 @@ class StrideViewModel(application: Application) : AndroidViewModel(application) 
   }
 
   fun openSkinShop() {
+    isRanksOpen = false
+    ranksMessage = null
     isSkinShopOpen = true
     shopMessage = null
     syncHud()
@@ -80,6 +85,46 @@ class StrideViewModel(application: Application) : AndroidViewModel(application) 
   fun closeSkinShop() {
     isSkinShopOpen = false
     shopMessage = null
+    syncHud()
+  }
+
+  fun openRanks() {
+    isSkinShopOpen = false
+    shopMessage = null
+    isRanksOpen = true
+    ranksMessage = null
+    syncHud()
+  }
+
+  fun closeRanks() {
+    isRanksOpen = false
+    ranksMessage = null
+    syncHud()
+  }
+
+  fun claimRankReward(rank: RunnerRank) {
+    val peakScore = maxOf(engine.bestScore, engine.score.toInt())
+    if (rank.coinReward <= 0 || peakScore < rank.minScore || rank in claimedRanks) {
+      return
+    }
+    claimedRanks.add(rank)
+    prefs.claimedRanks = claimedRanks
+    engine.totalCoins += rank.coinReward
+    prefs.totalCoins = engine.totalCoins
+    if (peakScore > engine.bestScore) {
+      engine.bestScore = peakScore
+      prefs.bestScore = peakScore
+    }
+    val bonusText = if (rank == RunnerRank.LEGEND && RunnerSkin.APEX_CROWN !in unlockedSkins) {
+      unlockedSkins.add(RunnerSkin.APEX_CROWN)
+      prefs.unlockedSkins = unlockedSkins
+      " + Apex skin!"
+    } else {
+      ""
+    }
+    ranksMessage = "+${java.text.NumberFormat.getNumberInstance(java.util.Locale.US).format(rank.coinReward)} coins redeemed$bonusText"
+    soundEngine.play(SoundCue.BURST, 1)
+    if (prefs.hapticsEnabled) _haptics.tryEmit(HapticCue.HEAVY)
     syncHud()
   }
 
@@ -117,6 +162,8 @@ class StrideViewModel(application: Application) : AndroidViewModel(application) 
   fun startRun() {
     isSkinShopOpen = false
     shopMessage = null
+    isRanksOpen = false
+    ranksMessage = null
     engine.startRun(engine.selectedPower)
     syncHud()
   }
@@ -134,6 +181,8 @@ class StrideViewModel(application: Application) : AndroidViewModel(application) 
   fun returnToMenu() {
     isSkinShopOpen = false
     shopMessage = null
+    isRanksOpen = false
+    ranksMessage = null
     engine.returnToMenu()
     syncHud()
   }
@@ -161,14 +210,24 @@ class StrideViewModel(application: Application) : AndroidViewModel(application) 
     syncHud()
   }
 
-  private fun buildSnapshot(): HudSnapshot = engine.buildHudSnapshot(
-    soundEnabled = prefs.soundEnabled,
-    hapticsEnabled = prefs.hapticsEnabled,
-  ).copy(
-    unlockedSkins = unlockedSkins.toSet(),
-    isSkinShopOpen = isSkinShopOpen,
-    shopMessage = shopMessage,
-  )
+  private fun buildSnapshot(): HudSnapshot {
+    val peakScore = maxOf(engine.bestScore, engine.score.toInt())
+    val claimableCount = RunnerRank.entries.count { rank ->
+      rank.coinReward > 0 && peakScore >= rank.minScore && rank !in claimedRanks
+    }
+    return engine.buildHudSnapshot(
+      soundEnabled = prefs.soundEnabled,
+      hapticsEnabled = prefs.hapticsEnabled,
+    ).copy(
+      unlockedSkins = unlockedSkins.toSet(),
+      isSkinShopOpen = isSkinShopOpen,
+      shopMessage = shopMessage,
+      claimedRanks = claimedRanks.toSet(),
+      claimableRanksCount = claimableCount,
+      isRanksOpen = isRanksOpen,
+      ranksMessage = ranksMessage,
+    )
+  }
 
   private fun syncHud() {
     lastPhase = engine.phase

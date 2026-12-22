@@ -15,16 +15,53 @@ enum class GamePhase {
   GAME_OVER,
 }
 
+enum class SkinTier(
+  val label: String,
+  val accent: Color,
+) {
+  STANDARD("STANDARD", ElectricCyan),
+  EPIC("EPIC", MagnetViolet),
+  LEGENDARY("LEGENDARY", OmniGold),
+}
+
+enum class RunnerRank(
+  val title: String,
+  val minScore: Int,
+  val coinReward: Int,
+  val accent: Color,
+  val bonusLabel: String? = null,
+) {
+  BRONZE("Bronze", 0, 0, Color(0xFFD08C60)),
+  SILVER("Silver", 5_000, 100, Color(0xFFC8D6E5)),
+  GOLD("Gold", 15_000, 250, SolarAmber),
+  PLATINUM("Platinum", 35_000, 500, ElectricCyan),
+  DIAMOND("Diamond", 50_000, 800, Color(0xFF7BF1FF), "60 km/h"),
+  MASTER("Master", 120_000, 1_500, MagnetViolet),
+  GRANDMASTER("Grandmaster", 250_000, 3_000, SolarCoral),
+  LEGEND("Legend", 500_000, 10_000, OmniGold, "Apex Skin");
+
+  companion object {
+    fun forScore(score: Int): RunnerRank =
+      entries.lastOrNull { score >= it.minScore } ?: BRONZE
+
+    fun nextAfter(rank: RunnerRank): RunnerRank? =
+      entries.getOrNull(rank.ordinal + 1)
+  }
+}
+
 enum class RunnerSkin(
   val title: String,
+  val tier: SkinTier,
   val priceCoins: Int,
   val bodyColor: Color,
   val accentColor: Color,
   val visorColor: Color,
   val trailColor: Color,
 ) {
+  // STANDARD TIER (0 - 340 coins)
   VOLT(
     title = "Volt",
+    tier = SkinTier.STANDARD,
     priceCoins = 0,
     bodyColor = Color(0xFF16243E),
     accentColor = ElectricCyan,
@@ -33,7 +70,8 @@ enum class RunnerSkin(
   ),
   SOLAR_FLARE(
     title = "Solar",
-    priceCoins = 80,
+    tier = SkinTier.STANDARD,
+    priceCoins = 120,
     bodyColor = Color(0xFF4B1F0A),
     accentColor = SolarAmber,
     visorColor = OmniGold,
@@ -41,15 +79,28 @@ enum class RunnerSkin(
   ),
   EMERALD_PULSE(
     title = "Emerald",
-    priceCoins = 180,
+    tier = SkinTier.STANDARD,
+    priceCoins = 220,
     bodyColor = Color(0xFF0B352D),
     accentColor = PlasmaMint,
     visorColor = Color(0xFFE0FFF4),
     trailColor = PlasmaMint,
   ),
+  STEEL_DRIFT(
+    title = "Steel",
+    tier = SkinTier.STANDARD,
+    priceCoins = 340,
+    bodyColor = Color(0xFF2B3A4D),
+    accentColor = Color(0xFFA6D8FF),
+    visorColor = Color(0xFFFFFFFF),
+    trailColor = Color(0xFFA6D8FF),
+  ),
+
+  // EPIC TIER (900 - 2,000 coins)
   PHANTOM_VIOLET(
     title = "Phantom",
-    priceCoins = 320,
+    tier = SkinTier.EPIC,
+    priceCoins = 900,
     bodyColor = Color(0xFF281642),
     accentColor = MagnetViolet,
     visorColor = Color(0xFFF3DEFF),
@@ -57,18 +108,67 @@ enum class RunnerSkin(
   ),
   CRIMSON_APEX(
     title = "Crimson",
-    priceCoins = 500,
+    tier = SkinTier.EPIC,
+    priceCoins = 1250,
     bodyColor = Color(0xFF3E121B),
     accentColor = SolarCoral,
     visorColor = Color(0xFFFFD8D6),
     trailColor = SolarCoral,
   ),
+  FROST_SHARD(
+    title = "Frost",
+    tier = SkinTier.EPIC,
+    priceCoins = 1600,
+    bodyColor = Color(0xFF0E2B4D),
+    accentColor = Color(0xFF7BF1FF),
+    visorColor = Color(0xFFEBFBFF),
+    trailColor = Color(0xFF7BF1FF),
+  ),
+  VIPER_NEON(
+    title = "Viper",
+    tier = SkinTier.EPIC,
+    priceCoins = 2000,
+    bodyColor = Color(0xFF17261E),
+    accentColor = Color(0xFF8CFF4D),
+    visorColor = Color(0xFFF0FFE3),
+    trailColor = Color(0xFF8CFF4D),
+  ),
+
+  // LEGENDARY TIER (4,000 - 9,500 coins)
   CELESTIAL_GOLD(
     title = "Gold",
-    priceCoins = 850,
+    tier = SkinTier.LEGENDARY,
+    priceCoins = 4000,
     bodyColor = Color(0xFF5A420C),
     accentColor = OmniGold,
     visorColor = Color(0xFFFFFFFF),
+    trailColor = OmniGold,
+  ),
+  NOVA_FLARE(
+    title = "Nova",
+    tier = SkinTier.LEGENDARY,
+    priceCoins = 5500,
+    bodyColor = Color(0xFF1D1040),
+    accentColor = Color(0xFFFF8833),
+    visorColor = OmniGold,
+    trailColor = Color(0xFFFF8833),
+  ),
+  CYBER_ROSE(
+    title = "Cyber",
+    tier = SkinTier.LEGENDARY,
+    priceCoins = 7200,
+    bodyColor = Color(0xFF1A1026),
+    accentColor = Color(0xFFFF3DA5),
+    visorColor = Color(0xFF66F7FF),
+    trailColor = Color(0xFFFF3DA5),
+  ),
+  APEX_CROWN(
+    title = "Apex",
+    tier = SkinTier.LEGENDARY,
+    priceCoins = 9500,
+    bodyColor = Color(0xFFEAF2FF),
+    accentColor = Color(0xFFFFBE2E),
+    visorColor = Color(0xFF0C182D),
     trailColor = OmniGold,
   ),
 }
@@ -233,6 +333,11 @@ data class HudSnapshot(
   val unlockedSkins: Set<RunnerSkin> = setOf(RunnerSkin.VOLT),
   val isSkinShopOpen: Boolean = false,
   val shopMessage: String? = null,
+  val currentRank: RunnerRank = RunnerRank.BRONZE,
+  val claimedRanks: Set<RunnerRank> = emptySet(),
+  val claimableRanksCount: Int = 0,
+  val isRanksOpen: Boolean = false,
+  val ranksMessage: String? = null,
   val activePowers: List<ActivePowerBadge> = emptyList(),
   val shieldCharges: Int = 0,
   val burstCharge: Float = 0.65f,

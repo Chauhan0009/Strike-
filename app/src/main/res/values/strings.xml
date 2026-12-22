@@ -20,6 +20,13 @@
     <string name="label_sound">Sound</string>
     <string name="label_haptics">Haptics</string>
     <string name="action_skins">SKINS</string>
+    <string name="action_ranks">RANKS</string>
+    <string name="label_ranks">RUNNER RANKS</string>
+    <string name="action_redeem">REDEEM</string>
+    <string name="label_claimed">CLAIMED</string>
+    <string name="label_locked">LOCKED</string>
+    <string name="label_max_rank">MAX RANK</string>
+    <string name="cd_close_ranks">Close ranks screen</string>
     <string name="label_skin_shop">SKINS &amp; COINS</string>
     <string name="action_buy">BUY</string>
     <string name="action_equip">EQUIP</string>

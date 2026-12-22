@@ -114,6 +114,7 @@ fun StartOverlay(
   onSelectPower: (StartingPower) -> Unit,
   onStart: () -> Unit,
   onOpenSkins: () -> Unit,
+  onOpenRanks: () -> Unit,
   onToggleSound: () -> Unit,
 ) {
   val pulseTransition = rememberInfiniteTransition(label = "run_pulse")
@@ -142,6 +143,9 @@ fun StartOverlay(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Row(
+        modifier = Modifier
+          .weight(1f, fill = false)
+          .padding(end = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
@@ -174,28 +178,55 @@ fun StartOverlay(
           }
         }
 
-        if (hud.bestScore > 0) {
-          Surface(
-            color = PanelNavy.copy(alpha = 0.78f),
-            shape = RoundedCornerShape(50),
-            border = BorderStroke(1.dp, ElectricCyan.copy(alpha = 0.45f)),
+        Surface(
+          color = PanelNavy.copy(alpha = 0.82f),
+          shape = RoundedCornerShape(50),
+          border = BorderStroke(
+            width = if (hud.claimableRanksCount > 0) 1.5.dp else 1.dp,
+            color = if (hud.claimableRanksCount > 0) OmniGold else hud.currentRank.accent.copy(alpha = 0.65f),
+          ),
+          modifier = Modifier
+            .weight(1f, fill = false)
+            .height(48.dp)
+            .clip(RoundedCornerShape(50))
+            .clickable(onClick = onOpenRanks)
+            .testTag("open_ranks_button"),
+        ) {
+          Row(
+            modifier = Modifier.padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
           ) {
-            Row(
-              modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-              Icon(
-                imageVector = Icons.Rounded.EmojiEvents,
-                contentDescription = null,
-                tint = SolarAmber,
-                modifier = Modifier.size(16.dp),
-              )
-              Text(
-                text = "${hud.bestScore}",
-                style = MaterialTheme.typography.labelLarge,
-                color = PureFrost,
-              )
+            Icon(
+              imageVector = Icons.Rounded.EmojiEvents,
+              contentDescription = stringResource(R.string.action_ranks),
+              tint = hud.currentRank.accent,
+              modifier = Modifier.size(18.dp),
+            )
+            Text(
+              text = hud.currentRank.title.uppercase(),
+              style = MaterialTheme.typography.labelMedium,
+              color = PureFrost,
+              maxLines = 1,
+              softWrap = false,
+              overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+              modifier = Modifier.weight(1f, fill = false),
+            )
+            if (hud.claimableRanksCount > 0) {
+              Surface(
+                color = OmniGold,
+                shape = CircleShape,
+              ) {
+                Text(
+                  text = "${hud.claimableRanksCount}",
+                  style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                  ),
+                  color = DeepNavySurface,
+                  modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                )
+              }
             }
           }
         }
@@ -905,6 +936,7 @@ fun GameOverOverlay(
   hud: HudSnapshot,
   onSelectPower: (StartingPower) -> Unit,
   onOpenSkins: () -> Unit,
+  onOpenRanks: () -> Unit,
   onPlayAgain: () -> Unit,
   onMenu: () -> Unit,
 ) {
@@ -1045,8 +1077,35 @@ fun GameOverOverlay(
 
           Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
+            OutlinedButton(
+              onClick = onOpenRanks,
+              modifier = Modifier
+                .weight(1f)
+                .height(48.dp)
+                .testTag("gameover_ranks_button"),
+              shape = RoundedCornerShape(16.dp),
+              contentPadding = PaddingValues(horizontal = 8.dp),
+              border = BorderStroke(
+                width = if (hud.claimableRanksCount > 0) 1.5.dp else 1.dp,
+                color = if (hud.claimableRanksCount > 0) OmniGold else hud.currentRank.accent.copy(alpha = 0.7f),
+              ),
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.EmojiEvents,
+                contentDescription = null,
+                tint = if (hud.claimableRanksCount > 0) OmniGold else hud.currentRank.accent,
+                modifier = Modifier.size(18.dp),
+              )
+              Spacer(Modifier.width(4.dp))
+              Text(
+                text = if (hud.claimableRanksCount > 0) "CLAIM" else stringResource(R.string.action_ranks),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (hud.claimableRanksCount > 0) OmniGold else PureFrost,
+                maxLines = 1,
+              )
+            }
             OutlinedButton(
               onClick = onOpenSkins,
               modifier = Modifier
@@ -1054,14 +1113,21 @@ fun GameOverOverlay(
                 .height(48.dp)
                 .testTag("gameover_skins_button"),
               shape = RoundedCornerShape(16.dp),
+              contentPadding = PaddingValues(horizontal = 8.dp),
               border = BorderStroke(1.dp, OmniGold.copy(alpha = 0.7f)),
             ) {
-              Icon(Icons.Rounded.Checkroom, contentDescription = null, tint = OmniGold)
-              Spacer(Modifier.width(6.dp))
+              Icon(
+                imageVector = Icons.Rounded.Checkroom,
+                contentDescription = null,
+                tint = OmniGold,
+                modifier = Modifier.size(18.dp),
+              )
+              Spacer(Modifier.width(4.dp))
               Text(
                 text = stringResource(R.string.action_skins),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 color = OmniGold,
+                maxLines = 1,
               )
             }
             OutlinedButton(
@@ -1071,14 +1137,21 @@ fun GameOverOverlay(
                 .height(48.dp)
                 .testTag("gameover_menu_button"),
               shape = RoundedCornerShape(16.dp),
+              contentPadding = PaddingValues(horizontal = 8.dp),
               border = BorderStroke(1.dp, OutlineSteel),
             ) {
-              Icon(Icons.Rounded.Home, contentDescription = null, tint = SoftSlate)
-              Spacer(Modifier.width(6.dp))
+              Icon(
+                imageVector = Icons.Rounded.Home,
+                contentDescription = null,
+                tint = SoftSlate,
+                modifier = Modifier.size(18.dp),
+              )
+              Spacer(Modifier.width(4.dp))
               Text(
                 text = stringResource(R.string.action_menu),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 color = SoftSlate,
+                maxLines = 1,
               )
             }
           }

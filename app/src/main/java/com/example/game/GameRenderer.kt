@@ -1054,9 +1054,29 @@ fun DrawScope.drawSkinPreviewRunner(skin: RunnerSkin, stride: Float = 0.4f) {
   val cx = size.width * 0.5f
   val baseY = size.height * 0.88f
   val unit = size.height * 0.44f
+  // Tier aura behind Epic & Legendary skins
+  if (skin.tier == SkinTier.LEGENDARY) {
+    drawCircle(
+      color = OmniGold.copy(alpha = 0.24f),
+      radius = unit * 1.05f,
+      center = Offset(cx, baseY - unit * 0.85f),
+    )
+    drawCircle(
+      color = skin.accentColor.copy(alpha = 0.55f),
+      radius = unit * 0.92f,
+      center = Offset(cx, baseY - unit * 0.85f),
+      style = Stroke(width = 3f),
+    )
+  } else if (skin.tier == SkinTier.EPIC) {
+    drawCircle(
+      color = skin.accentColor.copy(alpha = 0.20f),
+      radius = unit * 0.88f,
+      center = Offset(cx, baseY - unit * 0.85f),
+    )
+  }
   // Subtle glow pedestal beneath runner
   drawOval(
-    color = skin.accentColor.copy(alpha = 0.26f),
+    color = skin.accentColor.copy(alpha = 0.30f),
     topLeft = Offset(cx - unit * 0.65f, baseY - unit * 0.11f),
     size = Size(unit * 1.3f, unit * 0.22f),
   )

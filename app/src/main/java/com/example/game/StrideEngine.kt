@@ -64,6 +64,7 @@ class StrideEngine(
     private set
   private var slideSparkTimer: Float = 0f
   private var speedMilestoneTriggered: Boolean = false
+  private var lastRunRank: RunnerRank = RunnerRank.BRONZE
 
   // Scoring & stats
   var score: Float = 0f
@@ -187,6 +188,7 @@ class StrideEngine(
     landingSquash = 0f
     slideSparkTimer = 0f
     speedMilestoneTriggered = false
+    lastRunRank = RunnerRank.BRONZE
 
     obstacles.clear()
     coins.clear()
@@ -293,25 +295,29 @@ class StrideEngine(
 
   fun moveLeft() {
     if (phase != GamePhase.RUNNING) return
+    // Strictly one side move at a time: finish moving into current target lane before another shift
+    if (abs(targetLane - runnerLaneX) > 0.22f) return
     val next = (targetLane - 1).coerceAtLeast(-1)
     if (next != targetLane) {
       targetLane = next
       playerPerformedAction = true
       onSound(SoundCue.LANE_SWIPE, combo)
       onHaptic(HapticCue.LIGHT)
-      spawnSideSparks(-1f, if (isSurgeActive) SolarAmber else ElectricCyan)
+      spawnSideSparks(-1f, if (isSurgeActive) SolarAmber else selectedSkin.trailColor)
     }
   }
 
   fun moveRight() {
     if (phase != GamePhase.RUNNING) return
+    // Strictly one side move at a time: finish moving into current target lane before another shift
+    if (abs(targetLane - runnerLaneX) > 0.22f) return
     val next = (targetLane + 1).coerceAtMost(1)
     if (next != targetLane) {
       targetLane = next
       playerPerformedAction = true
       onSound(SoundCue.LANE_SWIPE, combo)
       onHaptic(HapticCue.LIGHT)
-      spawnSideSparks(1f, if (isSurgeActive) SolarAmber else ElectricCyan)
+      spawnSideSparks(1f, if (isSurgeActive) SolarAmber else selectedSkin.trailColor)
     }
   }
 
@@ -483,6 +489,16 @@ class StrideEngine(
     val scoreMult = (if (isDoubleScoreActive || isSurgeActive) 2f else 1f) * (1f + (combo - 1) * 0.1f)
     score += dz * 0.76f * scoreMult
     strideCycle += dt * (currentSpeed * 0.48f)
+
+    // Celebrate live rank promotions as the player crosses score milestones
+    val runRank = RunnerRank.forScore(score.toInt())
+    if (runRank.ordinal > lastRunRank.ordinal) {
+      lastRunRank = runRank
+      showBanner("RANK UP: ${runRank.title.uppercase()}!", runRank.accent)
+      onSound(SoundCue.POWER_UP, combo)
+      onHaptic(HapticCue.MEDIUM)
+      spawnBurstRing(runnerLaneX * 0.28f, -0.05f, runRank.accent)
+    }
 
     // Razor-sharp yet silky lateral lane snap (zero sluggishness, zero wobble)
     val targetX = targetLane.toFloat()
@@ -1029,6 +1045,7 @@ class StrideEngine(
       speedKmh = kotlin.math.round(currentSpeed * KMH_PER_UNIT).toInt(),
       selectedPower = selectedPower,
       selectedSkin = selectedSkin,
+      currentRank = RunnerRank.forScore(maxOf(bestScore, score.toInt())),
       activePowers = active,
       shieldCharges = shieldCharges,
       burstCharge = burstCharge,

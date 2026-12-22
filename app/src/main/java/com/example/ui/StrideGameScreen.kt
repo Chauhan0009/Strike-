@@ -81,9 +81,10 @@ fun StrideGameScreen(viewModel: StrideViewModel) {
     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
   }
 
-  // Clean Back navigation for shop and in-game states
-  BackHandler(enabled = hud.isSkinShopOpen || hud.phase != GamePhase.MENU) {
+  // Clean Back navigation for shop, ranks, and in-game states
+  BackHandler(enabled = hud.isSkinShopOpen || hud.isRanksOpen || hud.phase != GamePhase.MENU) {
     when {
+      hud.isRanksOpen -> viewModel.closeRanks()
       hud.isSkinShopOpen -> viewModel.closeSkinShop()
       hud.phase == GamePhase.RUNNING -> viewModel.pause()
       hud.phase == GamePhase.PAUSED -> viewModel.resume()
@@ -148,14 +149,14 @@ fun StrideGameScreen(viewModel: StrideViewModel) {
               totalDx += stepDx
               totalDy += stepDy
 
-              // Instant zero-latency horizontal or vertical flick detection + seamless chaining!
-              if (abs(totalDx) >= swipeThresholdPx && abs(totalDx) >= abs(totalDy) * 0.78f) {
+              // Strictly one side move per swipe gesture (lift finger before swiping again)
+              if (!triggeredHorizontal && abs(totalDx) >= swipeThresholdPx && abs(totalDx) >= abs(totalDy) * 0.78f) {
                 if (totalDx > 0f) viewModel.onSwipeRight() else viewModel.onSwipeLeft()
                 triggeredHorizontal = true
                 totalDx = 0f
                 totalDy = 0f
                 change.consume()
-              } else if (abs(totalDy) >= swipeThresholdPx * 0.95f &&
+              } else if (!triggeredVertical && abs(totalDy) >= swipeThresholdPx * 0.95f &&
                 abs(totalDy) > abs(totalDx) * 1.08f
               ) {
                 if (totalDy < 0f) viewModel.onSwipeUp() else viewModel.onSwipeDown()
@@ -181,6 +182,7 @@ fun StrideGameScreen(viewModel: StrideViewModel) {
         onSelectPower = viewModel::selectStartingPower,
         onStart = viewModel::startRun,
         onOpenSkins = viewModel::openSkinShop,
+        onOpenRanks = viewModel::openRanks,
         onToggleSound = viewModel::toggleSound,
       )
       GamePhase.RUNNING -> RunningHudOverlay(
@@ -201,6 +203,7 @@ fun StrideGameScreen(viewModel: StrideViewModel) {
         hud = hud,
         onSelectPower = viewModel::selectStartingPower,
         onOpenSkins = viewModel::openSkinShop,
+        onOpenRanks = viewModel::openRanks,
         onPlayAgain = viewModel::startRun,
         onMenu = viewModel::returnToMenu,
       )
@@ -211,6 +214,14 @@ fun StrideGameScreen(viewModel: StrideViewModel) {
         hud = hud,
         onBuyOrEquip = viewModel::buyOrEquipSkin,
         onClose = viewModel::closeSkinShop,
+      )
+    }
+
+    if (hud.isRanksOpen) {
+      RanksOverlay(
+        hud = hud,
+        onClaimReward = viewModel::claimRankReward,
+        onClose = viewModel::closeRanks,
       )
     }
   }

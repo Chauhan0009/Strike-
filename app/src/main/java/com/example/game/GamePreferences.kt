@@ -59,6 +59,18 @@ class GamePreferences(context: Context) {
       prefs.edit().putStringSet(KEY_UNLOCKED_SKINS, names).apply()
     }
 
+  var claimedRanks: Set<RunnerRank>
+    get() {
+      val raw = prefs.getStringSet(KEY_CLAIMED_RANKS, null) ?: return emptySet()
+      return raw.mapNotNull { name ->
+        runCatching { RunnerRank.valueOf(name) }.getOrNull()
+      }.toSet()
+    }
+    set(value) {
+      val names = value.map { it.name }.toSet()
+      prefs.edit().putStringSet(KEY_CLAIMED_RANKS, names).apply()
+    }
+
   var soundEnabled: Boolean
     get() = prefs.getBoolean(KEY_SOUND_ENABLED, true)
     set(value) {
@@ -79,6 +91,7 @@ class GamePreferences(context: Context) {
     private const val KEY_SELECTED_POWER = "selected_power"
     private const val KEY_SELECTED_SKIN = "selected_skin"
     private const val KEY_UNLOCKED_SKINS = "unlocked_skins"
+    private const val KEY_CLAIMED_RANKS = "claimed_ranks"
     private const val KEY_SOUND_ENABLED = "sound_enabled"
     private const val KEY_HAPTICS_ENABLED = "haptics_enabled"
   }

@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">Stride</string>
+    <string name="tagline">Straight-Line Superpower Runner</string>
+    <string name="action_run">RUN</string>
+    <string name="action_run_again">RUN AGAIN</string>
+    <string name="action_resume">RESUME</string>
+    <string name="action_restart">RESTART</string>
+    <string name="action_menu">MENU</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_burst">BURST</string>
+    <string name="label_starting_power">STARTING SUPERPOWER</string>
+    <string name="label_best">BEST</string>
+    <string name="label_new_best">NEW BEST</string>
+    <string name="label_score">SCORE</string>
+    <string name="label_distance">DIST</string>
+    <string name="label_cells">COINS</string>
+    <string name="label_dodges">DODGES</string>
+    <string name="label_paused">PAUSED</string>
+    <string name="label_run_over">OUT!</string>
+    <string name="label_sound">Sound</string>
+    <string name="label_haptics">Haptics</string>
+    <string name="action_skins">SKINS</string>
+    <string name="label_skin_shop">SKINS &amp; COINS</string>
+    <string name="action_buy">BUY</string>
+    <string name="action_equip">EQUIP</string>
+    <string name="label_equipped">EQUIPPED</string>
+    <string name="label_free">FREE</string>
+    <string name="cd_backdrop">Sunset skyway horizon backdrop</string>
+    <string name="cd_sound_toggle">Toggle sound effects</string>
+    <string name="cd_haptics_toggle">Toggle haptic feedback</string>
+    <string name="cd_pause">Pause game</string>
+    <string name="cd_burst">Activate superpower burst</string>
+    <string name="cd_close_shop">Close skins shop</string>
+    <string name="cd_coins">Game coins balance</string>
+    <string name="hint_controls">Swipe or tap lanes · Up jump · Down slide</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Stride",
+  "description": "Fast straight-line endless runner with obstacle dodging, smooth touch controls, starting superpowers, and rechargeable boosts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
